@@ -8,3 +8,8 @@ yarn.lock
 .vscode/launch.json
 server.secret
 secrets.yaml
+
+# Claude (chezmoi-managed, never in project git)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
