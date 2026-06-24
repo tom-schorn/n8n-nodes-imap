@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-imap-enhanced",
-  "version": "2.18.11",
+  "version": "2.19.0",
   "description": "Enhanced IMAP node with custom labels support, limit parameters, and structured email fields for n8n workflows.",
   "keywords": [
     "n8n-community-node-package"
@@ -33,11 +33,6 @@
     "test:watch": "npx jest --watch",
     "test:ci": "npx jest --ci --coverage --watchAll=false",
     "test:debug": "npx jest --detectOpenHandles --forceExit",
-    "test:run": "node run-tests.js",
-    "test:fetchone": "node test-fetchone-uid-parameter.js",
-    "test:n8n": "node test-n8n-node-behavior.js",
-    "test:regression": "node test-regression-fetchone-uid.js",
-    "test:multi": "node test-multi-provider.js",
     "test:jest": "npx jest",
     "test:jest:integration": "npx jest tests/integration",
     "test:jest:unit": "npx jest tests/unit"

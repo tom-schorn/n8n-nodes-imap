@@ -17,6 +17,7 @@ export class ImapEnhanced implements INodeType {
     version: 1,
     subtitle: '={{ $parameter["operation"] + ": " + $parameter["resource"] }}',
     description: 'Enhanced IMAP node with custom labels, limit parameters, and structured email fields',
+    usableAsTool: true, // WARN: This enables AI Tools agent integration but is not officially supported by n8n. See: https://github.com/n8n-io/n8n/issues/12593
     defaults: {
       name: 'IMAP Enhanced',
     },

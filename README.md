@@ -1,73 +1,115 @@
-# <img src="nodes/Imap/node-imap-enhanced-icon.svg"  height="40"> n8n-nodes-imap-enhanced
+<!-- trunk-ignore-all(markdownlint/MD041) -->
 
-This is an enhanced n8n community node that adds support for [IMAP](https://en.wikipedia.org/wiki/Internet_Message_Access_Protocol) email servers with advanced features including multiple mailbox support, custom labels, limit parameters, and professional HTML to Markdown conversion.
+# n8n-nodes-imap-enhanced
 
-* [Installation](#installation)  
-* [Operations](#operations)  
-* [Credentials](#credentials)
-* [Version history](CHANGELOG.md)
+<!-- trunk-ignore-begin(markdownlint/MD033) -->
+<div align="center">
+	<img
+		src="https://raw.githubusercontent.com/tom-schorn/n8n-nodes-imap/master/nodes/Imap/node-imap-enhanced-icon.svg"
+		alt="IMAP Icon"
+		height="50px"
+	>
+</div>
+<!-- trunk-ignore-end(markdownlint/MD033) -->
+
+This is a n8n community node. It lets you use [IMAP](https://en.wikipedia.org/wiki/Internet_Message_Access_Protocol) email servers in your n8n workflows — fetch, search, move, flag and manage emails from any IMAP mailbox.
+
+> [!NOTE]
+> This is an actively maintained fork of [callzhang/n8n-nodes-imap](https://github.com/callzhang/n8n-nodes-imap)
+> (upstream is no longer maintained). It is **continuously improved** with bug fixes and new
+> features, with a focus on making every operation usable as an **AI Agent tool**. Detailed usage
+> docs and capabilities live in the
+> **[GitHub Wiki](https://github.com/tom-schorn/n8n-nodes-imap/wiki)**. Licensed under MIT.
+
+[Installation](#installation)  
+[AI Tools](#ai-tools)  
+[Operations](#operations)  
+[Features](#features)  
+[Credentials](#credentials)  
+[Compatibility](#compatibility)  
+[Documentation](#documentation)  
+[Contributing & Contact](#contributing--contact)  
+[Resources](#resources)
 
 ## Installation
 
 Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation.
 
-Use `n8n-nodes-imap-enhanced` in N8N settings to install the stable version.
+Use `n8n-nodes-imap-enhanced` in the n8n community nodes settings to install the stable version. To install the beta version, use `n8n-nodes-imap-enhanced@beta`.
 
-To install beta version, use `n8n-nodes-imap-enhanced@beta`.
+NPM: [n8n-nodes-imap-enhanced](https://www.npmjs.com/package/n8n-nodes-imap-enhanced)
 
-NPMJS: [n8n-nodes-imap-enhanced](https://www.npmjs.com/package/n8n-nodes-imap-enhanced)
+## AI Tools
 
+This node is built to be used as a tool by the [AI Agent](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/tools-agent/). Every operation — reading, searching, moving, flagging and labelling emails — can be called directly by an AI Agent, so you can build assistants that triage your inbox, file messages into the right mailbox, or pull data out of emails in natural language.
+
+> [!NOTE]
+> Using community nodes as AI tools is currently **not officially supported** by n8n and may need
+> environment changes (e.g. `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true`) to appear in the agent's
+> tool list. For background, see [this issue](https://github.com/n8n-io/n8n/issues/12593).
 
 ## Operations
 
-* Mailbox
-  * Get list of mailboxes (including status information like number of messages) **with limit parameter**
-  * Get status of a mailbox (number of messages, etc.)
-  * Create a mailbox
-  * Rename a mailbox
-  * ~Delete a mailbox~ (disabled due to danger of accidental data loss and no apparent use case)
-* Email
-  * **Get list of emails from multiple mailboxes** **with limit parameter and three content formats (text, markdown, html)**
-  * **Get single email from multiple mailboxes** with comprehensive content processing
-  * Download attachments from an email
-  * Move an email to another mailbox
-  * Copy an email into another mailbox
-  * Set/remove flags on an email ("seen", "answered", "flagged", "deleted", "draft") **with custom labels support**
-  * **Manage custom labels** (add, remove, set custom labels/keywords)
-  * Create email draft in a mailbox
-    * Use `n8n-nodes-eml` node to create complex emails. It supports attachments and other features.
+The node supports the following resources and operations:
 
-## New Features
+### Mailbox
 
-### Professional Content Processing
-- **Three Content Formats**: Returns `text`, `markdown`, and `html` fields for email body content
-- **Professional Markdown**: Uses `node-html-markdown` library for accurate HTML to Markdown conversion
-- **Clean Text**: Converts HTML to readable plain text with proper formatting
-- **Standard Fields**: Always includes flags/labels and structured envelope data
+- Get list of mailboxes (including status information like number of messages) — with limit parameter
+- Get status of a mailbox (number of messages, etc.)
+- Create a mailbox
+- Rename a mailbox
+- ~Delete a mailbox~ (disabled due to the danger of accidental data loss and no apparent use case)
 
-### Multiple Mailbox Support
-- **Multi-Selection**: Select multiple mailboxes simultaneously for comprehensive email searches
-- **ALL Mailboxes Option**: Empty mailbox selection automatically searches ALL available mailboxes
-- **Cross-Mailbox Search**: Find emails across multiple mailboxes in a single operation
-- **Mailbox Tracking**: Each email result includes the source mailbox path for better organization
+### Email
 
-### Custom Labels Support
-- **Search by Custom Labels**: Search emails using custom labels/keywords
-- **Label Management**: Add, remove, or set custom labels on emails
-- **Flexible Format**: Support for `labelName:labelValue` format (e.g., "Priority:High")
+- Get many emails from one or multiple mailboxes — with limit parameter and three content formats (text, markdown, html)
+- Get a single email from one or multiple mailboxes, with comprehensive content processing
+- Download attachments from an email
+- Move an email to another mailbox
+- Copy an email into another mailbox
+- Set / remove flags on an email (`seen`, `answered`, `flagged`, `deleted`, `draft`) — with custom labels support
+- Manage custom labels (add, remove, set custom labels / keywords)
+- Create an email draft in a mailbox (use the [`n8n-nodes-eml`](https://www.npmjs.com/package/n8n-nodes-eml) node to build complex emails with attachments)
 
-### Limit Parameters
-- **Email List Limit**: Control maximum number of emails returned
-- **Mailbox List Limit**: Control maximum number of mailboxes returned
-- **Performance Optimization**: Prevents excessive data fetching
+## Features
 
-### Text Search Limitations & Solutions
-- **Server Limitations**: Some IMAP servers (like Alimail `imap.qiye.aliyun.com`) don't support text-based searches (`SUBJECT`, `BODY`, `FROM`, `TO`)
-- **Recommended Workaround**: Use "Get Many" operation with multiple mailboxes, then filter results locally using n8n's "Filter" node
-- **Cross-Mailbox Search**: Our multiple mailbox feature is perfect for this - search all mailboxes and filter locally
-- **Better Performance**: Local filtering gives you more control and works reliably across all IMAP servers
+### Professional content processing
 
-### Output Structure
+- **Three content formats** — returns `text`, `markdown` and `html` fields for the email body
+- **Professional Markdown** — uses `node-html-markdown` for accurate HTML → Markdown conversion
+- **Clean text** — converts HTML to readable plain text with proper formatting
+- **Standard fields** — always includes flags / labels and structured envelope data
+
+### Multiple mailbox support
+
+- **Multi-selection** — select several mailboxes at once for a single search
+- **All mailboxes** — leave the mailbox selection empty to search every available mailbox
+- **Mailbox tracking** — each result includes the source `mailboxPath`
+
+### Custom labels
+
+- **Search by custom labels / keywords**
+- **Add, remove or set** custom labels on emails
+- **Flexible format** — `labelName:labelValue` (e.g. `Priority:High`)
+
+### Limit parameters
+
+- Control the maximum number of emails and mailboxes returned to prevent excessive data fetching
+
+### Text search limitations & workaround
+
+Some IMAP servers (e.g. Alimail, `imap.qiye.aliyun.com`) don't support text-based searches (`SUBJECT`, `BODY`, `FROM`, `TO`). In that case:
+
+1. Use **Get Many** with an empty mailbox selection (searches all mailboxes)
+2. Add a **Filter** node after the IMAP node
+3. Filter on fields such as `envelope.subject`, `text`, `html`
+
+```text
+{{ $json.envelope.subject.includes("Mary") || $json.text.includes("Mary") }}
+```
+
+### Output structure
+
 ```json
 {
   "seq": 415,
@@ -75,9 +117,9 @@ NPMJS: [n8n-nodes-imap-enhanced](https://www.npmjs.com/package/n8n-nodes-imap-en
   "mailboxPath": "INBOX",
   "envelope": {
     "subject": "Email Subject",
-    "from": [{"name": "Sender", "address": "sender@example.com"}],
-    "to": [{"name": "Recipient", "address": "recipient@example.com"}],
-    "date": "2025-01-XX",
+    "from": [{ "name": "Sender", "address": "sender@example.com" }],
+    "to": [{ "name": "Recipient", "address": "recipient@example.com" }],
+    "date": "2025-01-01",
     "messageId": "<message-id>"
   },
   "labels": ["\\Seen"],
@@ -88,31 +130,37 @@ NPMJS: [n8n-nodes-imap-enhanced](https://www.npmjs.com/package/n8n-nodes-imap-en
 }
 ```
 
-## Usage Examples
-
-### Multiple Mailbox Search
-To search for emails across multiple mailboxes:
-
-1. **Search All Mailboxes**: Leave the "Mailbox" field empty to search all available mailboxes
-2. **Search Specific Mailboxes**: Select multiple mailboxes (e.g., INBOX, Sent, Drafts)
-3. **Filter Results**: Use n8n's "Filter" node to search for specific text content
-
-### Text Search Workaround
-For IMAP servers that don't support text-based searches (like Alimail):
-
-1. Use "Get Many" operation with empty mailbox selection (searches all mailboxes)
-2. Add a "Filter" node after the IMAP node
-3. Configure the filter to search in email fields like `envelope.subject`, `textContent`, `htmlContent`, etc.
-
-Example filter expression:
-```
-{{ $json.envelope.subject.includes("Mary") || $json.textContent.includes("Mary") }}
-```
-
 ## Credentials
 
-Currently, this node supports only basic authentication (username and password).  
-OAuth2 authentication is not supported yet.  
+This node currently supports basic authentication (username and password). OAuth2 is not yet supported.
 
-> NOTE: You can reuse core [N8N IMAP Trigger node](https://docs.n8n.io/integrations/builtin/credentials/imap/) credentials for this node.
+> [!NOTE]
+> You can reuse the credentials from the core [n8n IMAP Trigger node](https://docs.n8n.io/integrations/builtin/credentials/imap/) for this node.
 
+## Compatibility
+
+Requires n8n version 1.0.0 or later. Earlier versions may work but are not officially supported or tested.
+
+## Documentation
+
+Full usage docs, recipes and AI-tool examples live in the
+**[GitHub Wiki](https://github.com/tom-schorn/n8n-nodes-imap/wiki)**. It grows
+alongside the node, so check back as new features land.
+
+See also the [version history](CHANGELOG.md).
+
+## Contributing & Contact
+
+This is a fork that is **actively and continuously improved**. Contributions and ideas are welcome:
+
+- 🐛 **Bugs & feature requests** → open an [issue](https://github.com/tom-schorn/n8n-nodes-imap/issues).
+- 💬 **Direct contact** → [tom-schorn.de](https://tom-schorn.de).
+
+## Resources
+
+- [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/)
+- [IMAP protocol overview](https://en.wikipedia.org/wiki/Internet_Message_Access_Protocol)
+
+## License
+
+[MIT](./LICENSE.md)
