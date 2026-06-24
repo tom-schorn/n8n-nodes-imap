@@ -1,19 +1,35 @@
 {
-  "name": "n8n-nodes-imap-enhanced",
+  "name": "@tom-schorn/n8n-nodes-imap-enhanced",
   "version": "2.19.0",
-  "description": "Enhanced IMAP node with custom labels support, limit parameters, and structured email fields for n8n workflows.",
+  "description": "Enhanced IMAP node for n8n — fetch, search, move, flag and manage emails, usable as an AI Agent tool. Custom labels, limit parameters and structured email fields.",
   "keywords": [
-    "n8n-community-node-package"
+    "n8n-community-node-package",
+    "imap",
+    "email",
+    "ai",
+    "ai-tool"
   ],
   "license": "MIT",
-  "homepage": "",
+  "homepage": "https://github.com/tom-schorn/n8n-nodes-imap#readme",
   "author": {
-    "name": "Vasily Maslyukov",
-    "email": "auro.coding@gmail.com"
+    "name": "Tom Schorn",
+    "email": "tom-schorn@users.noreply.github.com"
   },
+  "contributors": [
+    {
+      "name": "Vasily Maslyukov",
+      "email": "auro.coding@gmail.com"
+    }
+  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/callzhang/n8n-nodes-imap.git"
+    "url": "https://github.com/tom-schorn/n8n-nodes-imap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tom-schorn/n8n-nodes-imap/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "main": "index.js",
   "scripts": {

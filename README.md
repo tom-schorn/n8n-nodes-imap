@@ -35,9 +35,9 @@ This is a n8n community node. It lets you use [IMAP](https://en.wikipedia.org/wi
 
 Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation.
 
-Use `n8n-nodes-imap-enhanced` in the n8n community nodes settings to install the stable version. To install the beta version, use `n8n-nodes-imap-enhanced@beta`.
+Use `@tom-schorn/n8n-nodes-imap-enhanced` in the n8n community nodes settings to install the stable version. To install the latest in-development build, use `@tom-schorn/n8n-nodes-imap-enhanced@dev`.
 
-NPM: [n8n-nodes-imap-enhanced](https://www.npmjs.com/package/n8n-nodes-imap-enhanced)
+NPM: [@tom-schorn/n8n-nodes-imap-enhanced](https://www.npmjs.com/package/@tom-schorn/n8n-nodes-imap-enhanced)
 
 ## AI Tools
 
