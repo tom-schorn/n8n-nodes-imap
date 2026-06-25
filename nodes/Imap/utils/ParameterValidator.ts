@@ -102,4 +102,31 @@ export class ParameterValidator {
       throw new Error('Search parameters must be a valid object');
     }
   }
+
+  /**
+   * Normalize a multiOptions-style value into a clean string array.
+   *
+   * n8n's UI delivers an array, but when the node is used as an AI tool
+   * ($fromAI) the same field arrives as a comma-separated string, a single
+   * value, a boolean or undefined. Calling .includes()/.filter() on those
+   * crashes. This helper accepts any of those shapes and always returns a
+   * trimmed, empty-free string[].
+   */
+  static normalizeToArray(value: unknown): string[] {
+    if (value === undefined || value === null || value === false || value === '') {
+      return [];
+    }
+    if (Array.isArray(value)) {
+      return value
+        .map((v) => String(v).trim())
+        .filter((v) => v !== '');
+    }
+    if (value === true) {
+      return ['true'];
+    }
+    return String(value)
+      .split(',')
+      .map((v) => v.trim())
+      .filter((v) => v !== '');
+  }
 }

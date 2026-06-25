@@ -5,6 +5,31 @@ import { getAllMailboxes } from "../../../utils/SearchFieldParameters";
 import { emailSearchParameters, getEmailSearchParametersFromNode } from "../../../utils/EmailSearchParameters";
 import { simpleParser } from 'mailparser';
 import { htmlToMarkdown, cleanHtml, htmlToText } from "../../../utils/MarkdownConverter";
+import { ParameterValidator } from "../../../utils/ParameterValidator";
+
+type SortBy = 'date' | 'size' | 'subject' | 'from';
+
+/** Sort fetched emails client-side. Applied before the limit is cut so "newest 20" really returns the newest 20. */
+function sortEmails(list: FetchMessageObject[], sortBy: SortBy, sortOrder: 'asc' | 'desc'): FetchMessageObject[] {
+  const dir = sortOrder === 'asc' ? 1 : -1;
+  const firstAddress = (e: FetchMessageObject) => (e.envelope?.from?.[0]?.address || '').toLowerCase();
+  return list.sort((a, b) => {
+    switch (sortBy) {
+      case 'size':
+        return ((a.size || 0) - (b.size || 0)) * dir;
+      case 'subject':
+        return (a.envelope?.subject || '').toLowerCase().localeCompare((b.envelope?.subject || '').toLowerCase()) * dir;
+      case 'from':
+        return firstAddress(a).localeCompare(firstAddress(b)) * dir;
+      case 'date':
+      default: {
+        const ad = a.envelope?.date ? new Date(a.envelope.date).getTime() : 0;
+        const bd = b.envelope?.date ? new Date(b.envelope.date).getTime() : 0;
+        return (ad - bd) * dir;
+      }
+    }
+  });
+}
 
 /**
  * Get optimized fetch fields based on search criteria
@@ -184,12 +209,38 @@ export const getEmailsListOperation: IResourceOperationDef = {
       description: 'Max number of results to return',
       placeholder: '100',
     },
+    {
+      displayName: 'Sort By',
+      name: 'sortBy',
+      type: 'options',
+      default: 'date',
+      description: 'Field to sort the returned emails by',
+      options: [
+        { name: 'Date', value: 'date' },
+        { name: 'Size', value: 'size' },
+        { name: 'Subject', value: 'subject' },
+        { name: 'From', value: 'from' },
+      ],
+    },
+    {
+      displayName: 'Sort Order',
+      name: 'sortOrder',
+      type: 'options',
+      default: 'desc',
+      description: 'Sort direction. Descending = newest/largest first.',
+      options: [
+        { name: 'Descending (Newest/Largest First)', value: 'desc' },
+        { name: 'Ascending (Oldest/Smallest First)', value: 'asc' },
+      ],
+    },
   ],
   async executeImapAction(context: IExecuteFunctions, itemIndex: number, client: ImapFlow): Promise<INodeExecutionData[] | null> {
     var returnData: INodeExecutionData[] = [];
 
-    // Get mailbox selection parameter
-    const selectedMailboxes = context.getNodeParameter('mailboxes', itemIndex) as string[];
+    // Get mailbox selection parameter (normalized: handles array, comma-string or single value from $fromAI)
+    const selectedMailboxes = ParameterValidator.normalizeToArray(
+      context.getNodeParameter('mailboxes', itemIndex, ['ALL']),
+    );
 
     // Determine which mailboxes to search
     let mailboxesToSearch: string[];
@@ -208,7 +259,9 @@ export const getEmailsListOperation: IResourceOperationDef = {
 
     var searchObject = getEmailSearchParametersFromNode(context, itemIndex);
 
-    const includeParts = context.getNodeParameter('includeParts', itemIndex) as string[];
+    const includeParts = ParameterValidator.normalizeToArray(
+      context.getNodeParameter('includeParts', itemIndex, []),
+    );
     var fetchQuery : FetchQueryObject = {
       uid: true,
       envelope: true,
@@ -261,7 +314,18 @@ export const getEmailsListOperation: IResourceOperationDef = {
     }
 
     // get limit parameter
-    const limit = context.getNodeParameter('limit', itemIndex) as number;
+    const limit = context.getNodeParameter('limit', itemIndex, 50) as number;
+
+    // sorting parameters
+    const sortBy = context.getNodeParameter('sortBy', itemIndex, 'date') as SortBy;
+    const sortOrder = context.getNodeParameter('sortOrder', itemIndex, 'desc') as 'asc' | 'desc';
+    if (sortBy === 'size') {
+      fetchQuery.size = true; // size is needed to sort by size
+    }
+
+    // Fetch a larger candidate set so we can sort *before* cutting to `limit`,
+    // otherwise "newest 20" would return an arbitrary 20. Bounded for performance.
+    const candidateLimit = limit > 0 ? limit * 5 : 0; // 0 = no cap
 
     // wait for all emails to be fetched before processing them
     // because we might need to fetch the body parts for each email,
@@ -484,9 +548,9 @@ export const getEmailsListOperation: IResourceOperationDef = {
                 mailboxCount++;
                 context.logger?.debug(`Successfully fetched UID ${uid}: "${email.envelope?.subject || 'No subject'}"`);
 
-                // apply limit if specified
-                if (limit > 0 && totalCount >= limit) {
-                  context.logger?.info(`Reached limit of ${limit} emails, stopping fetch`);
+                // stop once we have enough candidates to sort & cut from
+                if (candidateLimit > 0 && totalCount >= candidateLimit) {
+                  context.logger?.info(`Reached candidate limit of ${candidateLimit} emails, stopping fetch`);
                   limitReached = true;
                   break;
                 }
@@ -511,9 +575,9 @@ export const getEmailsListOperation: IResourceOperationDef = {
           totalCount++;
           mailboxCount++;
 
-          // apply limit if specified
-          if (limit > 0 && totalCount >= limit) {
-            context.logger?.info(`Reached limit of ${limit} emails, stopping fetch`);
+          // stop once we have enough candidates to sort & cut from
+          if (candidateLimit > 0 && totalCount >= candidateLimit) {
+            context.logger?.info(`Reached candidate limit of ${candidateLimit} emails, stopping fetch`);
             limitReached = true;
             break;
               }
@@ -530,11 +594,13 @@ export const getEmailsListOperation: IResourceOperationDef = {
 
     context.logger?.info(`Found ${emailsList.length} total emails across ${mailboxesToSearch.length} mailbox(es)`);
 
-    // Debug: Log the emailsList contents
-    context.logger?.info(`EmailsList contents: ${JSON.stringify(emailsList.map(e => ({ uid: e.uid, subject: e.envelope?.subject })))}`);
+    // Sort the full candidate set across all mailboxes, THEN cut to the requested limit.
+    sortEmails(emailsList, sortBy, sortOrder);
+    const limitedEmails = limit > 0 ? emailsList.slice(0, limit) : emailsList;
+    context.logger?.info(`Sorted by ${sortBy} ${sortOrder}, returning ${limitedEmails.length} of ${emailsList.length} email(s)`);
 
     // process the emails
-    for (const email of emailsList) {
+    for (const email of limitedEmails) {
       context.logger?.info(`  ${email.uid}`);
       var item_json: any = {};
 
