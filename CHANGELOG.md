@@ -1,3 +1,20 @@
+## [2.20.0] (2026-06-25)
+
+### AI Tool Support
+
+* **AI-friendly flat search**: "Email > Get Many" search filters are now flat top-level fields (Read Status, Flagged Status, From/Recipient/Subject/Body Contains, Since, Before) instead of nested collections — so an AI Agent can fill them reliably via `$fromAI()`.
+* **Filters only apply when set**: read/flagged state use a 3-way option defaulting to "Any" (no filter). Removed the old dangerous `Is Flagged: true` / `Is Recent: true` defaults that silently filtered results.
+* **New sorting**: `Sort By` (date/size/subject/from) + `Sort Order` (asc/desc), applied before the limit cut.
+* **Crash fixes**: inputs for `Mailboxes` and `Include Message Parts` are normalized (array | comma-string | single value | boolean | empty), fixing `.includes/.filter is not a function` crashes when driven by AI.
+
+### Breaking Changes
+
+* The old nested filter fields (Date Range / Flags / Custom Labels / Search Filters) on "Email > Get Many" are replaced by the new flat fields. Existing workflows using these filters must reconfigure them.
+
+### Maintenance
+
+* Removed the unused/broken test infrastructure (jest, ts-jest, `tests/`, related scripts).
+
 ## [2.18.11] (2026-01-01)
 
 ### Bug Fix
